@@ -58,8 +58,8 @@ Statuses reflect what is **in this repository right now**, not what is planned.
 | Unit test suite (host, no hardware) | ✅ Working (M1B) | **59 tests** (41 M1A + 18 M1B), `pio test -e native`, green locally and in [CI run #3](https://github.com/abderaoufsec/SmartPark-IoT/actions/runs/42205158700) |
 | Wi-Fi + MQTT + offline event queue | ✅ M2 complete | PubSubClient MQTT client + NVS-backed `PersistentQueue`; JSON event envelope + retained heartbeat; non-blocking reconnect. 7 native tests pass. Wi-Fi SSID not configured; broker integration test pending ([roadmap](docs/milestones/roadmap.md)) |
 | FastAPI + PostgreSQL backend | ✅ M3 complete | `backend/app/` FastAPI app with SQLAlchemy models (devices, events, occupancy_snapshots), Alembic migrations, JWT bearer auth, idempotent event ingest by `(device_id, event_id)`, MQTT consumer (`app/mqtt_consumer.py`), 7 tests passing, `backend-ci.yml` GitHub Actions workflow |
-| SvelteKit operator dashboard | ⬜ Planned M4 | [roadmap](docs/milestones/roadmap.md) |
-| Device simulator + end-to-end demo | ⬜ Planned M5 | [roadmap](docs/milestones/roadmap.md) |
+| SvelteKit operator dashboard | ✅ M4 complete | SvelteKit dashboard with login, device status, occupancy views, and reconciliation page. API client with Bearer token auth. 2 vitest tests pass. |
+| Device simulator + end-to-end demo | ✅ M5 complete | Device simulator emits events in the same JSON envelope as ESP32 M2 firmware. 7 e2e tests validate normal/full/sensor_failure/network_loss scenarios. |
 | Hardware calibration & measured results | ⬜ Planned M6 | no measured results exist yet |
 | Flutter mobile app | ⬜ Planned (M10, optional) | explicitly out of MVP scope |
 
