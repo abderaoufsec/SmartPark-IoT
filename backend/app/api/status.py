@@ -31,7 +31,7 @@ def device_occupancy(device_id: str, db: Session = Depends(get_db)):
     snapshot = (
         db.query(OccupancySnapshot)
         .filter_by(device_id=device_id)
-        .order_by(OccupancySnapshot.recorded_at.desc())
+        .order_by(OccupancySnapshot.id.desc())  # id is autoincrementing, unique
         .first()
     )
     if snapshot is None:
