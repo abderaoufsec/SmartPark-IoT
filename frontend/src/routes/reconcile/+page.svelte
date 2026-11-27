@@ -22,8 +22,10 @@
 
   async function handleReconcile(e) {
     e.preventDefault();
-    // Placeholder: the backend reconciliation endpoint is a future enhancement
-    alert('Reconciliation endpoint is a future backend enhancement (FR-011).');
+    // Placeholder: the backend reconciliation endpoint is not yet implemented.
+    // When implemented, this will POST the new count + reason to the backend,
+    // which will record an audit event (FR-011: no silent corrections).
+    alert('Reconciliation endpoint is not yet implemented (FR-011 placeholder).');
   }
 </script>
 

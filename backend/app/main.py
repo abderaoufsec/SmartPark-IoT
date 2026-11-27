@@ -46,7 +46,8 @@ def get_current_user(
 @app.post("/token")
 def login(username: str = Form(...), password: str = Form(...)):
     """Demo login: accepts any username/password, issues a JWT.
-    In production replace with real user lookup against a users table."""
+    In production replace with real user lookup against a users table
+    and validate credentials properly."""
     access_token = create_access_token(data={"sub": username})
     return {"access_token": access_token, "token_type": "bearer"}
 

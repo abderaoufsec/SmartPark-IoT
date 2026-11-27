@@ -65,9 +65,9 @@ static constexpr uint32_t QUEUE_PERSIST_INTERVAL_MS = 1000; // persist queue ≤
 
 static uint32_t lastSlotMs = 0;
 static uint32_t lastLcdMs = 0;
-static uint8_t appliedAngle = 0xFF; // forces the first servo write
+static uint8_t currentServoAngle = 0xFF; // forces the first servo write
 
-static int lastSavedCount = -1; // NVS: save only on an actual count change
+static int lastPersistedCount = -1; // NVS: save only on an actual count change
 static bool nvsUsable = false;
 
 static bool zoneLedLevel(SensorState s, bool blink) {
@@ -128,12 +128,12 @@ static void readDigitalInputs(uint32_t nowMs) {
 /** Persist the occupancy count when it changed (never a periodic write). */
 static void persistIfChanged(const ControllerView& v) {
   if (!nvsUsable || v.occStatus != OccupancyStatus::KNOWN) return;
-  if (v.count == lastSavedCount) return; // stationary count => zero flash writes
+  if (v.count == lastPersistedCount) return; // stationary count => zero flash writes
   uint8_t buf[persistence::OCC_RECORD_SIZE];
   const size_t n =
       persistence::encodeOccupancy(v.count, buf, sizeof(buf));
   if (n == 0) return; // out-of-range count: never written (no silent clamp)
-  if (store.save("occ", buf, n)) lastSavedCount = v.count;
+  if (store.save("occ", buf, n)) lastPersistedCount = v.count;
 }
 
 /**
@@ -236,7 +236,7 @@ void setup() {
           persistence::decodeOccupancy(buf, len, count);
       if (st == persistence::RecordStatus::OK) {
         if (ctrl.restoreOccupancy(count, millis()))
-          lastSavedCount = count; // identical value: no rewrite needed
+          lastPersistedCount = count; // identical value: no rewrite needed
         Serial.printf("NVS: occupancy restored to %u (recovered, not "
                       "re-verified - reconcile to confirm)\n",
                       static_cast<unsigned>(count));
@@ -291,7 +291,7 @@ void setup() {
   gateServo.setPeriodHertz(50);
   gateServo.attach(pins::SERVO, 500, 2400);
   gateServo.write(BARRIER_CLOSED_ANGLE);
-  appliedAngle = BARRIER_CLOSED_ANGLE;
+  currentServoAngle = BARRIER_CLOSED_ANGLE;
   if (!gateServo.attached()) {
     ctrl.barrier().setActuatorFault();
     Serial.println(F("E: servo attach failed -> barrier latched FAULT"));
@@ -329,9 +329,9 @@ void loop() {
   // 4. Actuator: apply the servo command only when it changed (the FSM
   //    already quantizes sweeps to 2°/15 ms steps — no delay() needed).
   const uint8_t target = ctrl.barrier().angle();
-  if (target != appliedAngle) {
+  if (target != currentServoAngle) {
     gateServo.write(target);
-    appliedAngle = target;
+    currentServoAngle = target;
   }
 
   // 5. Indicators and display — interval-gated, never blocking.
