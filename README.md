@@ -45,7 +45,7 @@ Statuses reflect what is **in this repository right now**, not what is planned.
 
 | Feature | Status | Evidence / notes |
 |---|---|---|
-| Vehicle counting (entry/exit) | 🟡 M1B: two-point logic ready, manual reconciliation on hardware | approach **never** auto-counts; ordered two-point FSM v2 + IR beams on GPIO 4/16 designed but **not procured** ([pinmap §9](docs/hardware/pinmap-v2.md), [m1b](docs/milestones/m1b.md)); no hardware re-validation |
+| Vehicle counting (entry/exit) | 🟡 M1B: two-point logic ready, manual reconciliation on hardware | approach **never** auto-counts; ordered two-point FSM v2 + IR beams on GPIO 4/16 designed but **not procured** ([pinmap §9](docs/hardware/pinmap-v2.md)); no hardware re-validation |
 | Automatic barrier (SG90 servo) | 🟡 M1B FSM, obstruction-guarded close | closing needs observed valid-FREE lane **and** a fresh `CLEAR` on GPIO 14 every tick; open input fails toward BLOCKED = never closes; obstruction sensor itself still absent ([pinmap §12](docs/hardware/pinmap-v2.md)) |
 | LCD guidance + status LEDs | 🟡 M1A logic (host-tested) | 17-char overflow fixed in `display_manager` (covered by the native suite); untested on hardware |
 | Zone A / Zone B occupancy LEDs | 🟡 M1A logic (host-tested) | unified hysteresis thresholds; blink = `UNKNOWN`/`FAULT` |
@@ -196,9 +196,8 @@ simulator will join it later.
 | [Requirements](docs/requirements/requirements.md) | FR/NFR IDs used in issues & tests |
 | [Hardware & V1 audit](docs/hardware/v1-audit.md) | Firmware bugs, electrical risks, unknowns |
 | [Roadmap M0–M10](docs/milestones/roadmap.md) | Milestones and exit gates |
-| [M0 status](docs/milestones/m0.md) | What M0 delivered + acceptance checklist |
-| [M1A status](docs/milestones/m1a.md) | Firmware architecture, safe hardware design, native tests |
-| [M1B status](docs/milestones/m1b.md) | Passage v2, persistence, obstruction guard, simulation |
+| [M0 status](docs/milestones/roadmap.md#m0) | What M0 delivered + acceptance checklist |
+| [M1 status](docs/milestones/roadmap.md#m1) | Firmware architecture, safe hardware design, native tests, passage v2, persistence |
 | [Wokwi simulation](simulation/wokwi/README.md) | How to lint/run the headless simulation |
 | [Decision log](docs/decisions/0001-baseline.md) | Why fork, why monorepo, baseline hashes |
 
