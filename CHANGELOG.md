@@ -47,6 +47,44 @@ versions follow [Semantic Versioning](https://semver.org/) once releases start.
 - **7 tests passing** (`backend/tests/`): ingest, idempotent dedup (NFR-003),
   auth required, invalid token rejected, list events, login, health
 
+### Added — Milestone M4 (complete: SvelteKit operator dashboard)
+
+- **`frontend/`** — SvelteKit application with pinned dependencies
+- **Authentication** (`src/routes/+layout.svelte`, `src/routes/login/+page.svelte`):
+  Bearer token login/logout, protected routes
+- **Dashboard** (`src/routes/+page.svelte`): device health, occupancy, free
+  spaces, last seen timestamp
+- **Reconciliation** (`src/routes/reconcile/+page.svelte`): operator count
+  adjustment page (FR-011 placeholder)
+- **API client** (`src/lib/api.js`): `login()`, `fetchEvents()`,
+  `fetchDeviceStatus()`, `fetchOccupancy()`, `fetchHealth()`
+- **2 vitest tests** (`frontend/tests/api.test.js`): login token storage,
+  Bearer token on API requests
+
+### Added — Milestone M5 (complete: device simulator + end-to-end integration)
+
+- **`backend/simulator/device_simulator.py`**: Device simulator emitting events
+  in the same JSON envelope as the ESP32 M2 firmware (`t`/`s`/`v`/`a`/`q`).
+  Modes: `direct` (calls FastAPI `/events` endpoint), `mqtt` (publishes to
+  Mosquitto broker). Scenarios: `normal`, `full`, `sensor_failure`,
+  `network_loss`.
+- **`backend/tests/test_e2e.py`**: 7 end-to-end tests validating the full
+  pipeline:
+  - `test_e2e_normal_passage_flow`: entry+exit flow, count bounded (2-1=1)
+  - `test_e2e_idempotent_replay_no_duplicates`: replay dedup (NFR-003)
+  - `test_e2e_full_capacity_denies_admission`: full lot denies entry (FR-004)
+  - `test_e2e_sensor_failure_no_false_free`: sensor fault never invents free
+    space (NFR-004)
+  - `test_e2e_auth_required`: unauthenticated requests rejected (NFR-006)
+  - `test_e2e_simulator_all_scenarios_deterministic`: simulator determinism
+
+### Fixed — Milestone M5
+
+- `backend/app/api/status.py`: Occupancy endpoint now orders by `id.desc()`
+  instead of `recorded_at.desc()` — `recorded_at` has second-level precision
+  and can collide when multiple snapshots are created in the same second,
+  causing an arbitrary (potentially stale) snapshot to be returned.
+
 ### Added — Milestone M1B (passage v2, persistence, obstruction guard, simulation)
 
 - **Two-point passage FSM v2** (`passage_detector`): confirms only an ordered
